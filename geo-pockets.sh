@@ -207,12 +207,22 @@ gc_tqueries() {
             print "Code|Date placed|Name|D/T|Size|Type"
         }
         /SearchResultsWptType/ {
-            match($0, "alt=\"([^\"]*)\".*/geocache/(GC[0-9A-Z]*)_.*<span>(.*)</span>", fld)
+            match($0, "aria-label=\"([^\"]*)\"", fld)
             gctype = fld[1]
-            gccode = fld[2]
-            gcname = fld[3]
+            gsub(/&#32;/, " ", gctype)
             nbSmall = 0
         }
+		/com\/geocache\// {
+            match($0, ".*/geocache/(GC[0-9A-Z]*)_([^\"]*)\".*", fld)
+            gccode = fld[1]
+            gcname = fld[2]
+        }
+		/<span>/ {
+		    if (gccode != "" && gcname != "") {
+				match($0, "<span>(.*)</span>", fld)
+				gcname = fld[1]
+			}
+		}
         /<span class="small">/ {
             if (nbSmall == 1)
             {
